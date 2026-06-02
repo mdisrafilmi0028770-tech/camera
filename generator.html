@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link Shortener</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0d1a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .bg-glow {
+            position: fixed;
+            top: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 48px 40px;
+            width: 100%;
+            max-width: 520px;
+            margin: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 36px;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .logo-text h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            color: #888;
+            margin-top: 2px;
+        }
+
+        .label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #aaa;
+            margin-bottom: 10px;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .input-wrap {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .input-wrap input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 14px 48px 14px 18px;
+            color: #fff;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-wrap input:focus {
+            border-color: #6366f1;
+            background: rgba(99, 102, 241, 0.08);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+        }
+
+        .input-wrap input::placeholder {
+            color: #555;
+        }
+
+        .input-icon {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            opacity: 0.4;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 0.02em;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .result-box {
+            margin-top: 28px;
+            display: none;
+        }
+
+        .result-box.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(255,255,255,0.07);
+            margin-bottom: 24px;
+        }
+
+        .result-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6366f1;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 10px;
+        }
+
+        .result-link-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+
+        .result-link {
+            flex: 1;
+            font-size: 13px;
+            color: #a5b4fc;
+            word-break: break-all;
+            font-family: monospace;
+        }
+
+        .copy-btn {
+            background: rgba(99, 102, 241, 0.2);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            border-radius: 8px;
+            color: #818cf8;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(99, 102, 241, 0.35);
+            color: #fff;
+        }
+
+        .copy-btn.copied {
+            background: rgba(16, 185, 129, 0.2);
+            border-color: rgba(16, 185, 129, 0.4);
+            color: #34d399;
+        }
+
+        .preview {
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .preview span {
+            color: #888;
+        }
+
+        .yt-badge {
+            background: rgba(255, 0, 0, 0.15);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #f87171;
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .error-msg {
+            margin-top: 12px;
+            color: #f87171;
+            font-size: 13px;
+            display: none;
+        }
+        .error-msg.show { display: block; }
+    </style>
+</head>
+
+<body>
+    <div class="bg-glow"></div>
+
+    <div class="container">
+        <div class="logo">
+            <div class="logo-icon">🔗</div>
+            <div class="logo-text">
+                <h1>LinkWrap</h1>
+                <p>YouTube Link Converter</p>
+            </div>
+        </div>
+
+        <div class="label">Paste YouTube Link</div>
+        <div class="input-wrap">
+            <input type="text" id="ytInput" placeholder="https://www.youtube.com/watch?v=..." />
+            <span class="input-icon">📎</span>
+        </div>
+
+        <div class="error-msg" id="errorMsg">⚠️ Please enter a valid YouTube link.</div>
+
+        <button class="btn" onclick="generateLink()">🚀 Generate Link</button>
+
+        <div class="result-box" id="resultBox">
+            <div class="divider"></div>
+            <div class="result-label">✅ Your Generated Link</div>
+            <div class="result-link-wrap">
+                <div class="result-link" id="generatedLink"></div>
+                <button class="copy-btn" id="copyBtn" onclick="copyLink()">Copy</button>
+            </div>
+            <div class="preview">
+                <span class="yt-badge">▶ YT</span>
+                <span id="previewTitle">Video will open when link is clicked</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function extractYouTubeId(url) {
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/,
+                /^([a-zA-Z0-9_-]{11})$/
+            ];
+            for (const pattern of patterns) {
+                const match = url.match(pattern);
+                if (match) return match[1];
+            }
+            return null;
+        }
+
+        function generateLink() {
+            const input = document.getElementById('ytInput').value.trim();
+            const errorMsg = document.getElementById('errorMsg');
+            const resultBox = document.getElementById('resultBox');
+
+            errorMsg.classList.remove('show');
+            resultBox.classList.remove('show');
+
+            if (!input) {
+                errorMsg.classList.add('show');
+                return;
+            }
+
+            const videoId = extractYouTubeId(input);
+            if (!videoId) {
+                errorMsg.classList.add('show');
+                errorMsg.textContent = '⚠️ Could not detect YouTube video ID. Please check the link.';
+                return;
+            }
+
+            // Build the viewer link
+            const base = window.location.href.replace('generator.html', 'viewer.html');
+            const generatedUrl = `${base}?v=${videoId}`;
+
+            document.getElementById('generatedLink').textContent = generatedUrl;
+            document.getElementById('previewTitle').textContent = `Video ID: ${videoId} — ready to share`;
+            document.getElementById('copyBtn').textContent = 'Copy';
+            document.getElementById('copyBtn').className = 'copy-btn';
+            resultBox.classList.add('show');
+        }
+
+        function copyLink() {
+            const link = document.getElementById('generatedLink').textContent;
+            navigator.clipboard.writeText(link).then(() => {
+                const btn = document.getElementById('copyBtn');
+                btn.textContent = '✅ Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = 'Copy';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Allow pressing Enter
+        document.getElementById('ytInput').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') generateLink();
+        });
+    </script>
+</body>
+
+</html>
